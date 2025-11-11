@@ -20,23 +20,35 @@ jobs:
             build-essential \
             libzmq3-dev \
             pkg-config \
-            git
+            git \
+            wget \
+            xz-utils
 
-      #       clang-format
-      # - name: Run format check
-      #   run: |
-      #     sh scripts/format.sh
-      #     # Check for any changes caused by formatting
-      #     if [[ -n "$(git status --porcelain)" ]]; then
-      #       echo "Code is not properly formatted. Please run './scripts/format.sh' locally and commit the changes."
-      #       git --no-pager diff
-      #       exit 1
-      #     fi
+          mkdir -p /tmp/llvm
+          cd /tmp/llvm
+          wget -q -O clang-format-21.1.5-linux-x64.tar.gz \
+            https://github.com/benfgit/clang-tools-binaries/releases/download/v21.1.5/clang-format-21.1.5-linux-x64.tar.gz
+          tar -xf clang-format-21.1.5-linux-x64.tar.gz
+          sudo mv clang-format /usr/local/bin/
+          sudo chmod +x /usr/local/bin/clang-format
+          clang-format --version
+
+      - name: Run format check
+        run: |
+          sh scripts/format.sh
+          # Check for any changes caused by formatting
+          if [[ -n "$(git status --porcelain)" ]]; then
+            echo "Following files seems to be not formatted. Please run './scripts/format.sh' locally and commit the changes."
+            git --no-pager diff --name-only
+            exit 1
+          fi
+
       - name: Configure CMake
         run: |
           mkdir -p build
           cd build
           cmake .. -DCMAKE_BUILD_TYPE=Debug
+          
       - name: Build project
         run: |
           cd build
