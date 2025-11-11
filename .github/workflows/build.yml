@@ -46,14 +46,13 @@ jobs:
 
       - name: Configure CMake
         run: |
-          # Disable falcon-fklab-extensions
-          sed -i 's/^1 , core , https:\/\/github.com\/falcon-eyrie\/falcon-fklab-extensions, develop/0 , core , https:\/\/github.com\/falcon-eyrie\/falcon-fklab-extensions, develop/' extensions.txt
-
           mkdir -p build
           cd build
-          cmake .. -DCMAKE_BUILD_TYPE=Debug
+          cmake .. -DCMAKE_BUILD_TYPE=Debug -DIGNORE_EXTENSIONS=ON
           
       - name: Build project
         run: |
           cd build
-          make -j$(nproc)
+          # disable parallel make for now
+          # make -j$(nproc)
+          make
