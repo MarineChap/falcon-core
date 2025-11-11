@@ -1,4 +1,5 @@
 name: Format and Compile
+
 on:
   pull_request:
     branches: [develop]
