@@ -1,4 +1,5 @@
 name: Format and Compile
+
 on:
   pull_request:
     branches: [develop]
@@ -16,22 +17,23 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            cmake \
             build-essential \
             libzmq3-dev \
             pkg-config \
             git \
             wget \
+            python3-pip\
             xz-utils
 
-            mkdir -p /tmp/llvm
-            cd /tmp/llvm
-            wget -q -O LLVM-21.1.5-Linux-X64.tar.xz \
-            https://github.com/llvm/llvm-project/releases/download/llvmorg-21.1.5/LLVM-21.1.5-Linux-X64.tar.xz
-            tar -xf LLVM-21.1.5-Linux-X64.tar.xz
-            sudo mv LLVM-21.1.5-Linux-X64/bin/clang-format /usr/local/bin/
-            sudo chmod +x /usr/local/bin/clang-format
-            clang-format --version
+          pip3 install cmake 
+          mkdir -p /tmp/llvm
+          cd /tmp/llvm
+          wget -q -O clang-format-21.1.5-linux-x64.tar.gz \
+            https://github.com/benfgit/clang-tools-binaries/releases/download/v21.1.5/clang-format-21.1.5-linux-x64.tar.gz
+          tar -xf clang-format-21.1.5-linux-x64.tar.gz
+          sudo mv clang-format /usr/local/bin/
+          sudo chmod +x /usr/local/bin/clang-format
+          clang-format --version
 
       - name: Run format check
         run: |
@@ -43,13 +45,15 @@ jobs:
             exit 1
           fi
 
-      # - name: Configure CMake
-      #   run: |
-      #     mkdir -p build
-      #     cd build
-      #     cmake .. -DCMAKE_BUILD_TYPE=Debug
+      - name: Configure CMake
+        run: |
+          mkdir -p build
+          cd build
+          cmake .. -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_BUILD_TYPE=Debug -DIGNORE_EXTENSIONS=ON
           
-      # - name: Build project
-      #   run: |
-      #     cd build
-      #     make -j$(nproc)
+      - name: Build project
+        run: |
+          cd build
+          # disable parallel make for now
+          # make -j$(nproc)
+          make
